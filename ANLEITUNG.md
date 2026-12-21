@@ -19,25 +19,28 @@ Hinweis: „Public“ heißt nur, dass der Programmcode öffentlich ist. Die Dat
 
 Updates: Neue Version der Dateien genauso hochladen (gleiche Namen), dann werden sie ersetzt.
 
-## Schritt 2: Dropbox-Schlüssel anlegen (einmalig)
-1. Mit dem **Feuerwehr-Dropbox-Konto** anmelden auf https://www.dropbox.com/developers/apps → „Create app“.
-2. „Scoped access“ → „App folder“ → Name z. B. `Atemschutz-FFW-Bettingen` → „Create app“.
-3. Reiter „Permissions“: Haken bei `files.metadata.read`, `files.content.read`, `files.content.write` → unten „Submit“.
-4. Reiter „Settings“:
-   - Bei „Redirect URIs“ die Adresse aus Schritt 1 genau so eintragen (mit `/` am Ende) → „Add“.
-   - „Allow public clients (Implicit Grant & PKCE)“ muss auf **Allow** stehen.
-   - Den „App key“ kopieren.
-5. Falls die Wehr ein Dropbox-Team-Konto hat und die Anmeldung blockiert wird: Der Verwalter muss die App in der Team-Verwaltung freigeben.
+## Schritt 2: Dropbox-Schlüssel anlegen (einmalig, nur eine Person)
+1. Auf https://www.dropbox.com/developers/apps anmelden → „App erstellen“.
+2. „Bereichsbezogener Zugriff“ → **„Vollständige Dropbox“** (nicht „App-Ordner“, sonst hätte jeder einen eigenen Ordner) → Name z. B. `Atemschutz-FFW-Bettingen` → „App erstellen“.
+3. Reiter „Berechtigungen“: Haken bei `files.metadata.read`, `files.content.read`, `files.content.write` → unten „Senden“.
+4. Reiter „Einstellungen“:
+   - „Nutzer während der Entwicklung“ → **„Weitere Nutzer aktivieren“**, damit sich auch die anderen mit ihrem eigenen Konto anmelden können.
+   - Bei „Umleitungs-URIs“ eintragen (jeweils „Hinzufügen“):
+     `https://ding3ns.github.io/Atemschutz/` und `https://ding3ns.github.io/Atemschutz/index.html`
+   - „Öffentliche Clients zulassen (Implicit Grant & PKCE)“ → **Zulassen**.
+   - Den „App-Schlüssel“ kopieren und an alle Nutzer weitergeben. Das „App-Geheimnis“ wird nicht gebraucht.
 
-## Schritt 3: Geräte verbinden (auf jedem Gerät einmal)
-1. Die Adresse aus Schritt 1 öffnen.
-2. „Mehr“ → „Dropbox-Abgleich“ → App-Key einfügen → „Mit Dropbox verbinden“.
-3. Mit dem Feuerwehr-Dropbox-Konto anmelden und „Zulassen“ tippen.
-4. Oben rechts steht danach „Dropbox: aktuell“.
+## Schritt 3: Geräte verbinden (jeder auf jedem Gerät einmal)
+1. `https://ding3ns.github.io/Atemschutz/` öffnen.
+2. „Mehr“ → „Dropbox-Abgleich“ → App-Schlüssel einfügen → „Mit Dropbox verbinden“.
+3. Mit dem **eigenen** Dropbox-Konto anmelden und „Zulassen“ tippen.
+4. Den **gemeinsamen Feuerwehr-Ordner** auswählen (alle denselben!) → „Diesen Ordner verwenden“.
+   Die App legt dort den Unterordner `Atemschutz` mit der Datei `atemschutz-daten.json` an.
+   Wer später dazukommt, öffnet diesen Unterordner `Atemschutz` und bestätigt ihn.
+5. Oben rechts steht danach „Dropbox: aktuell“.
 
-Die Daten liegen in der Dropbox unter `Apps/Atemschutz-FFW-Bettingen/atemschutz-daten.json`.
-Ohne Netz arbeitet die App normal weiter und gleicht ab, sobald wieder Internet da ist.
-Änderungen von zwei Geräten werden zusammengeführt, es geht nichts verloren.
+Die App liest und schreibt nur diese eine Datei. Ohne Netz arbeitet sie normal weiter und gleicht ab, sobald wieder Internet da ist.
+Änderungen von mehreren Personen werden zusammengeführt, es geht nichts verloren.
 
 ## Als App auf den Startbildschirm
 - **Android (Chrome):** Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atemschutz FFW Bettingen</title>
 <meta name="claude:search" content="Verwaltung der Atemschutzgeräteträger einer Feuerwehr: Träger anlegen, Einsätze und Übungen mit Trupps, Gerätenummern und Einsatzzeit erfassen, Untersuchungen, Unterweisungen und Belastungsübungen eintragen. Ampel-Übersicht der Einsatzbereitschaft und Druck des Atemschutzpasses im A4-Querformat. Dunkles Graublau mit Feuerrot und Petrol.">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#141A21">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -201,7 +202,7 @@ const blank=()=>({tr:[],unt:[],uw:[],bel:[],eins:[],set:{instr:'',exam:'',u:0}})
 
 function loadJSON(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v||def}catch(e){return def}}
 let D=Object.assign(blank(),loadJSON(KEY,{}));
-let L=Object.assign({theme:'system',appKey:'',tok:null,rev:null,dirty:false,lastBackup:0,lastSync:0},loadJSON(LKEY,{}));
+let L=Object.assign({theme:'system',appKey:'',path:'',tok:null,rev:null,dirty:false,lastBackup:0,lastSync:0},loadJSON(LKEY,{}));
 let storageOk=true;
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){storageOk=false;toast('Speichern auf dem Gerät nicht möglich!')}}
 function saveL(){try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}}
@@ -338,13 +339,13 @@ R.mehr=()=>{
  rows.map(r=>'<tr><td>'+esc(fullName(r.t))+'<div class="sbar" style="width:'+(r.min/mx*100)+'%;margin-top:4px"></div></td><td class="n">'+r.e+'</td><td class="n">'+r.u+'</td><td class="n">'+r.min+'</td></tr>').join('')+
  '<tr><td><b>Gesamt</b></td><td class="n"><b>'+live(D.eins).filter(x=>+x.datum.slice(0,4)===yr&&x.art==='Einsatz').length+'</b></td><td class="n"><b>'+live(D.eins).filter(x=>+x.datum.slice(0,4)===yr&&x.art!=='Einsatz').length+'</b></td><td class="n"><b>'+sum.min+'</b></td></tr></tbody></table><p class="muted" style="font-size:13px;margin:8px 0 0">Gesamt zählt Einsätze/Übungen je Ereignis; AS-Minuten über alle Träger.</p></div></div>'+
  '<div class="sec"><h2>Dropbox-Abgleich</h2><div class="card" style="display:grid;gap:12px">'+
- (L.tok?'<div>Verbunden. '+(L.lastSync?'Letzter Abgleich: '+new Date(L.lastSync).toLocaleString('de-DE'):'')+'</div><div class="row"><button class="btn s" data-a="syncNow">Jetzt abgleichen</button><button class="btn g" data-a="dbxOff">Verbindung trennen</button></div>':
+ (L.tok?'<div>Verbunden. '+(L.lastSync&&L.path?'Letzter Abgleich: '+new Date(L.lastSync).toLocaleString('de-DE'):'')+'</div><div><div class="muted" style="font-size:14px">Gemeinsame Datei</div><b style="overflow-wrap:anywhere">'+(L.path?esc(L.path):'noch kein Ordner gewählt')+'</b></div><div class="row"><button class="btn '+(L.path?'g':'p')+'" data-a="pickDir">'+(L.path?'Ordner ändern':'Gemeinsamen Ordner wählen')+'</button>'+(L.path?'<button class="btn s" data-a="syncNow">Jetzt abgleichen</button>':'')+'<button class="btn g" data-a="dbxOff">Verbindung trennen</button></div>':
  (sec?'<label class="f">Dropbox App-Key<input id="appKey" value="'+esc(L.appKey)+'" placeholder="z. B. abcd1234efgh567" autocomplete="off"></label><div class="muted" style="font-size:14px">Rücksprung-Adresse für die Dropbox-App: <code style="user-select:all">'+esc(location.origin+location.pathname)+'</code></div><div><button class="btn s" data-a="dbxOn">Mit Dropbox verbinden</button></div>':
  '<div class="warnbox">Der Dropbox-Abgleich funktioniert nur, wenn die App über ihre Internetadresse geöffnet wird (z. B. GitHub Pages), nicht als lokale Datei.</div>'))+
  '</div></div>'+
  '<div class="sec"><h2>Datensicherung</h2><div class="card" style="display:grid;gap:12px"><div class="muted">'+(L.lastBackup?'Letzte Sicherung: '+new Date(L.lastBackup).toLocaleString('de-DE'):'Noch keine Sicherung erstellt.')+'</div><div class="row"><button class="btn s" data-a="backup">Sicherung herunterladen</button><label class="btn g">Sicherung einspielen<input type="file" id="imp" accept=".json,application/json" hidden></label></div><div class="muted" style="font-size:13px">Beim Einspielen werden die Daten zusammengeführt: Nichts geht verloren, bei gleichen Einträgen gilt der neuere Stand.</div></div></div>'+
  '<div class="sec"><h2>Voreinstellungen</h2><div class="card grid2"><label class="f">Unterweisung durchgeführt von<input id="setInstr" value="'+esc(D.set.instr)+'"></label><label class="f">Belastungsübung Prüfer<input id="setExam" value="'+esc(D.set.exam)+'"></label><label class="f">Darstellung<select id="theme">'+[['system','wie System'],['dark','Dunkel'],['light','Hell']].map(o=>'<option value="'+o[0]+'"'+(L.theme===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label></div></div>'+
- '<div class="sec"><h2>Gerät</h2><div class="card row"><button class="btn g" data-a="wipe">Alle Daten auf diesem Gerät löschen</button><span class="muted" style="font-size:13px">Version 1.2</span></div></div>';
+ '<div class="sec"><h2>Gerät</h2><div class="card row"><button class="btn g" data-a="wipe">Alle Daten auf diesem Gerät löschen</button><span class="muted" style="font-size:13px">Version 1.4</span></div></div>';
 };
 
 /* ---------- Pass erzeugen ---------- */
@@ -465,13 +466,14 @@ function upsert(col,rec){rec.u=Date.now();const i=D[col].findIndex(x=>x.id===rec
 function tomb(col,id){const r=D[col].find(x=>x.id===id);if(r){r.del=true;r.u=Date.now()}}
 
 document.addEventListener('click',async ev=>{
- const el=ev.target.closest('[data-a],[data-f],[data-tr],[data-e],[data-unt],[data-uw],[data-bel],[data-term],[data-arch],[data-art],[data-add],[data-ok],[data-bok],#syncBtn');
+ const el=ev.target.closest('[data-a],[data-dir],[data-f],[data-tr],[data-e],[data-unt],[data-uw],[data-bel],[data-term],[data-arch],[data-art],[data-add],[data-ok],[data-bok],#syncBtn');
  if(!el)return;
  const a=el.dataset.a,ds=el.dataset;
- if(el.id==='syncBtn'){if(L.tok)sync(true);else location.hash='#mehr';return}
+ if(el.id==='syncBtn'){if(L.tok&&L.path)sync(true);else location.hash='#mehr';return}
  if(ds.f){ui.filter=ui.filter===ds.f?'alle':ds.f;render();return}
  if(ds.term){ui.term=ds.term;render();return}
  if(ds.arch!==undefined&&!a){ui.arch=ds.arch==='1';render();return}
+ if(ds.dir!==undefined&&!a){dirPick(ds.dir);return}
  if(ds.tr&&!a){trForm(T(ds.tr));return}
  if(ds.e&&!a){eForm(D.eins.find(x=>x.id===ds.e));return}
  if(ds.unt&&!a){untForm(D.unt.find(x=>x.id===ds.unt));return}
@@ -517,8 +519,11 @@ document.addEventListener('click',async ev=>{
  case'backup':exportData();break;
  case'wipe':if(await confirmBox('Wirklich ALLE Daten auf diesem Gerät löschen? Das kann nicht rückgängig gemacht werden.'+(L.tok?' (Die Daten in der Dropbox bleiben erhalten.)':''),'Alles löschen')){D=blank();persist();L.rev=null;L.dirty=false;L.tok=null;saveL();render();toast('Gelöscht')}break;
  case'dbxOn':dbxConnect();break;
- case'dbxOff':if(await confirmBox('Verbindung zur Dropbox trennen? Die Daten bleiben auf diesem Gerät und in der Dropbox erhalten.','Trennen')){L.tok=null;L.rev=null;saveL();render()}break;
+ case'dbxOff':if(await confirmBox('Verbindung zur Dropbox trennen? Die Daten bleiben auf diesem Gerät und in der Dropbox erhalten.','Trennen')){L.tok=null;L.rev=null;L.path='';saveL();render()}break;
  case'syncNow':sync(true);break;
+ case'pickDir':dirPick('');break;
+ case'dirUp':dirPick(dirCur.split('/').slice(0,-1).join('/'));break;
+ case'dirUse':{const np=dirCur+(($('dirSub')&&$('dirSub').checked)?'/Atemschutz':'')+'/atemschutz-daten.json';if(np!==L.path){L.path=np;L.rev=null;L.dirty=true;saveL()}closeModal();render();sync(true);break}
  }
 });
 
@@ -570,7 +575,30 @@ function merge(a,b){
 function importData(f){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result),d=j.data||j;if(!valid(d))throw 0;D=merge(D,d);commit();toast('Sicherung eingespielt')}catch(e){toast('Die Datei ist keine gültige Sicherung')}};r.readAsText(f)}
 
 /* ---------- Dropbox ---------- */
-const FILE='/atemschutz-daten.json';
+// Dropbox verlangt im Kopfzeilen-Feld reines ASCII: Umlaute als \uXXXX
+const arg=o=>JSON.stringify(o).replace(/[\u007f-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+const J=o=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});
+let dirCur='';
+async function dirPick(path){
+ dirCur=path;
+ openModal(mhead('Gemeinsamen Ordner wählen')+'<div class="mb"><div class="muted">Lädt …</div></div>');
+ try{
+  let r=await api('https://api.dropboxapi.com/2/files/list_folder',J({path,limit:500})),j,ents=[];
+  if(!r.ok)throw new Error('list '+r.status);
+  j=await r.json();ents=j.entries;
+  while(j.has_more){r=await api('https://api.dropboxapi.com/2/files/list_folder/continue',J({cursor:j.cursor}));if(!r.ok)break;j=await r.json();ents=ents.concat(j.entries)}
+  if(!modalOpen||dirCur!==path)return;
+  const dirs=ents.filter(e=>e['.tag']==='folder').sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  const hasFile=ents.some(e=>e['.tag']==='file'&&e.name.toLowerCase()==='atemschutz-daten.json');
+  const hasSub=dirs.some(d=>d.name.toLowerCase()==='atemschutz');
+  openModal(mhead('Gemeinsamen Ordner wählen')+'<div class="mb"><div class="warnbox">Alle Nutzer müssen <b>denselben gemeinsamen Ordner</b> wählen. Gemeinsame Ordner sind mit „geteilt“ markiert.</div>'+
+  '<div class="row"><b style="flex:1;overflow-wrap:anywhere">'+(path?esc(path):'Meine Dropbox')+'</b>'+(path?'<button class="btn sm g" data-a="dirUp">↑ Zurück</button>':'')+'</div>'+
+  '<div class="pick" style="max-height:none">'+(dirs.length?dirs.map(d=>'<button type="button" data-dir="'+esc(d.path_display)+'"><span>'+esc(d.name)+(d.sharing_info||d.shared_folder_id?' <small style="color:var(--petk)">geteilt</small>':'')+'</span><b>›</b></button>').join(''):'<div class="muted">Keine Unterordner.</div>')+'</div>'+
+  (path?(hasFile?'<div class="warnbox" style="border-color:var(--ok)">In diesem Ordner liegen bereits Atemschutz-Daten.</div><input type="checkbox" id="dirSub" hidden>':'<label class="chk"><input type="checkbox" id="dirSub" checked><span>Unterordner „Atemschutz“ verwenden'+(hasSub?' <small style="color:var(--mut)">(oder oben den vorhandenen Ordner öffnen)</small>':'')+'</span></label>')+
+  '<button class="btn p" data-a="dirUse">Diesen Ordner verwenden</button>':'<div class="muted">Bitte einen Ordner öffnen, am besten euren gemeinsamen Feuerwehr-Ordner.</div>')+
+  '</div>');
+ }catch(e){console.error(e);if(modalOpen)openModal(mhead('Gemeinsamen Ordner wählen')+'<div class="mb"><div class="warnbox">Ordner konnten nicht geladen werden. Prüfe die Internetverbindung und ob die Dropbox-App „Vollständige Dropbox“ mit den drei Berechtigungen hat.</div></div>')}
+}
 const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const redir=()=>location.origin+location.pathname;
 async function dbxConnect(){
@@ -585,7 +613,7 @@ async function handleRedirect(){
  history.replaceState(null,'',redir()+location.hash);
  if(q.has('error')){toast('Dropbox-Anmeldung abgebrochen');return}
  try{const j=await tokReq({code:q.get('code'),grant_type:'authorization_code',code_verifier:L.pkce,redirect_uri:redir()});
-  L.tok={refresh:j.refresh_token,access:j.access_token,exp:Date.now()+j.expires_in*1000};delete L.pkce;L.rev=null;L.dirty=true;saveL();toast('Mit Dropbox verbunden');location.hash='#mehr';sync(true)}
+  L.tok={refresh:j.refresh_token,access:j.access_token,exp:Date.now()+j.expires_in*1000};delete L.pkce;L.rev=null;L.dirty=true;saveL();toast('Mit Dropbox verbunden');location.hash='#mehr';if(L.path)sync(true);else setTimeout(()=>dirPick(''),300)}
  catch(e){toast('Dropbox-Verbindung fehlgeschlagen');console.error(e)}
 }
 async function access(force){if(!L.tok)throw new Error('nicht verbunden');if(force||!L.tok.access||Date.now()>L.tok.exp-60000){const j=await tokReq({grant_type:'refresh_token',refresh_token:L.tok.refresh});L.tok.access=j.access_token;L.tok.exp=Date.now()+j.expires_in*1000;saveL()}return L.tok.access}
@@ -593,25 +621,27 @@ async function api(url,opt){let r=await fetch(url,Object.assign({},opt,{headers:
 let syncing=false,again=false,sState='',sT;
 function queueSync(){if(!L.tok)return;clearTimeout(sT);sT=setTimeout(()=>sync(),1500)}
 async function sync(manual){
- if(!L.tok)return;if(syncing){again=true;return}
+ if(!L.tok||!L.path)return;if(syncing){again=true;return}
  if(!navigator.onLine){sState='offline';syncLabel();return}
  syncing=true;sState='läuft';syncLabel();
  try{
   for(let n=0;n<4;n++){
-   let meta=null;const r=await api('https://api.dropboxapi.com/2/files/get_metadata',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:FILE})});
+   let meta=null;const r=await api('https://api.dropboxapi.com/2/files/get_metadata',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:L.path})});
    if(r.ok)meta=await r.json();else if(r.status!==409)throw new Error('meta '+r.status);
-   if(meta&&meta.rev!==L.rev){const d=await api('https://content.dropboxapi.com/2/files/download',{method:'POST',headers:{'Dropbox-API-Arg':JSON.stringify({path:FILE})}});if(!d.ok)throw new Error('dl '+d.status);
+   if(!meta){const par=L.path.split('/').slice(0,-1).join('/'),top=par.split('/').slice(0,2).join('/');if(top){const pr=await api('https://api.dropboxapi.com/2/files/get_metadata',J({path:top}));if(!pr.ok){sState='ordner';throw new Error('Ordner fehlt')}}}
+   if(meta&&meta.rev!==L.rev){const d=await api('https://content.dropboxapi.com/2/files/download',{method:'POST',headers:{'Dropbox-API-Arg':arg({path:L.path})}});if(!d.ok)throw new Error('dl '+d.status);
     const remote=JSON.parse(await d.text());if(valid(remote)){D=merge(D,remote);persist()}L.rev=meta.rev;saveL();if(!modalOpen)render()}
    if(!L.dirty&&meta)break;
-   const up=await api('https://content.dropboxapi.com/2/files/upload',{method:'POST',headers:{'Content-Type':'application/octet-stream','Dropbox-API-Arg':JSON.stringify({path:FILE,mode:meta?{'.tag':'update',update:meta.rev}:{'.tag':'add'},autorename:false,mute:true})},body:new Blob([JSON.stringify(D)])});
+   const up=await api('https://content.dropboxapi.com/2/files/upload',{method:'POST',headers:{'Content-Type':'application/octet-stream','Dropbox-API-Arg':arg({path:L.path,mode:meta?{'.tag':'update',update:meta.rev}:{'.tag':'add'},autorename:false,mute:true})},body:new Blob([JSON.stringify(D)])});
    if(up.status===409)continue;if(!up.ok)throw new Error('up '+up.status);
    L.rev=(await up.json()).rev;L.dirty=false;break;
   }
   L.lastSync=Date.now();sState='ok';if(manual)toast('Mit Dropbox abgeglichen');
- }catch(e){console.error(e);sState='fehler';if(manual)toast('Abgleich fehlgeschlagen – bitte später erneut versuchen')}
+ }catch(e){console.error(e);if(sState!=='ordner')sState='fehler';if(manual)toast(sState==='ordner'?'Gemeinsamer Ordner nicht gefunden – bitte unter „Mehr“ neu wählen':'Abgleich fehlgeschlagen – bitte später erneut versuchen')}
  finally{syncing=false;saveL();syncLabel();if(again){again=false;queueSync()}}
 }
 function syncLabel(){const b=$('syncBtn');if(!L.tok){b.textContent='Nur auf diesem Gerät';return}
+ if(!L.path){b.textContent='Dropbox: Ordner wählen';return}if(sState==='ordner'){b.textContent='Dropbox: Ordner fehlt';return}
  b.textContent=sState==='läuft'?'Dropbox: gleicht ab …':sState==='fehler'?'Dropbox: Fehler':sState==='offline'||!navigator.onLine?'Dropbox: offline':L.dirty?'Dropbox: ausstehend':'Dropbox: aktuell'}
 addEventListener('online',()=>sync());addEventListener('offline',syncLabel);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
